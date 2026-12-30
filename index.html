@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chamseddine Khiat | Portfolio</title>
+<meta name="description" content="Bienvenue sur le site personnel de Chamseddine Khiat. Découvrez son parcours, ses compétences et ses projets.">
+<style>
+:root{--gold:#d5ad55}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:#090909;color:#f5f1e8;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:20px 7%;display:flex;
+ justify-content:space-between;align-items:center;
+ border-bottom:1px solid #29251c;
+ position:sticky;top:0;background:#090909;z-index:5
+}
+.logo{font-size:25px;font-weight:bold;color:var(--gold);letter-spacing:3px}
+nav a{color:#ddd;text-decoration:none;margin-left:18px;font-size:12px}
+.hero{
+ min-height:550px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;
+ padding:50px 20px;
+ background:radial-gradient(ellipse at center,#302519,#090909 70%)
+}
+.tag{color:var(--gold);letter-spacing:4px;font-size:12px}
+h1{font-size:clamp(38px,8vw,76px);margin:25px 0}
+h1 span{color:var(--gold)}
+.hero p,.description{max-width:600px;color:#aaa;line-height:1.9}
+.btn{
+ display:inline-block;background:var(--gold);color:#111;
+ padding:15px 25px;text-decoration:none;font-weight:bold;
+ margin-top:20px;border:0;cursor:pointer
+}
+section{padding:70px 8%;text-align:center}
+h2{font-size:30px;color:var(--gold)}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:20px;margin-top:35px
+}
+.card{
+ background:#151515;border:1px solid #30291d;
+ padding:28px;text-align:left;border-radius:5px
+}
+.card h3{color:var(--gold)}
+.card p{color:#aaa;line-height:1.7}
+.contact{color:#ddd}
+footer{
+ text-align:center;padding:30px;color:#777;
+ border-top:1px solid #29251c
+}
+.adminbtn{
+ background:transparent;color:var(--gold);
+ border:1px solid var(--gold);padding:12px 18px;cursor:pointer
+}
+#admin{
+ display:none;background:#171717;padding:25px;
+ margin:25px auto;max-width:700px;
+ border:1px solid var(--gold);border-radius:8px
+}
+#admin input,#admin textarea{
+ width:100%;padding:12px;margin:8px 0 18px;
+ background:#080808;border:1px solid #555;color:white
+}
+#admin label{color:var(--gold)}
+#admin button{
+ padding:12px 18px;background:var(--gold);
+ border:0;cursor:pointer;font-weight:bold
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">CK.</div>
+ <nav>
+  <a href="#about">À PROPOS</a>
+  <a href="#skills">COMPÉTENCES</a>
+  <a href="#projects">PROJETS</a>
+  <a href="#contact">CONTACT</a>
+ </nav>
+</header>
+
+<div class="hero">
+ <div class="tag">PORTFOLIO PERSONNEL</div>
+ <h1 id="mainName">Chamseddine <span>Khiat</span></h1>
+ <p id="heroText">
+ Ambition, créativité et développement.
+ Bienvenue dans mon univers personnel.
+ </p>
+ <a href="#about" class="btn">DÉCOUVRIR MON PROFIL</a>
+</div>
+
+<section id="about">
+ <h2>À propos de moi</h2>
+ <p class="description" id="aboutText">
+ Je suis Chamseddine Khiat. Je m'intéresse à la comptabilité,
+ au commerce international et aux nouvelles technologies.
+ </p>
+</section>
+
+<section id="skills">
+ <h2>Mes compétences</h2>
+ <div class="grid">
+  <div class="card">
+   <h3>Comptabilité</h3>
+   <p>Formation en comptabilité et gestion.</p>
+  </div>
+  <div class="card">
+   <h3>Commerce international</h3>
+   <p>Formation en commerce international et transit.</p>
+  </div>
+  <div class="card">
+   <h3>Technologie</h3>
+   <p>Apprentissage de la programmation et des outils numériques.</p>
+  </div>
+ </div>
+</section>
+
+<section id="projects">
+ <h2>Mes projets</h2>
+ <div class="grid" id="projectList">
+  <div class="card">
+   <h3>Projets personnels</h3>
+   <p>De nouvelles idées et de nouveaux défis.</p>
+  </div>
+ </div>
+</section>
+
+<section id="contact">
+ <h2>Contact</h2>
+ <p class="description">Pour toute collaboration ou prise de contact.</p>
+ <a class="btn" href="mailto:contact@example.com">ME CONTACTER</a>
+</section>
+
+<section>
+ <button class="adminbtn" onclick="login()">
+ ⚙ ESPACE ADMINISTRATEUR
+ </button>
+
+ <div id="admin">
+  <h2>Tableau de bord</h2>
+
+  <label>Nom complet</label>
+  <input id="nameInput" value="Chamseddine Khiat">
+
+  <label>Description principale</label>
+  <textarea id="heroInput">Ambition, créativité et développement. Bienvenue dans mon univers personnel.</textarea>
+
+  <label>À propos</label>
+  <textarea id="aboutInput">Je suis Chamseddine Khiat. Je m'intéresse à la comptabilité, au commerce international et aux nouvelles technologies.</textarea>
+
+  <label>Couleur du site</label>
+  <input type="color" id="colorInput" value="#d5ad55">
+
+  <button onclick="save()">ENREGISTRER</button>
+
+  <hr style="margin:30px 0;border-color:#444">
+
+  <h2>Ajouter un projet</h2>
+  <label>Nom du projet</label>
+  <input id="projectName" placeholder="Nom du projet">
+
+  <label>Description</label>
+  <textarea id="projectDesc" placeholder="Description du projet"></textarea>
+
+  <button onclick="addProject()">AJOUTER LE PROJET</button>
+  <p id="status"></p>
+ </div>
+</section>
+
+<footer>
+ © 2026 Chamseddine Khiat — Tous droits réservés.
+</footer>
+
+<script>
+function login(){
+ const password=prompt("Mot de passe administrateur :");
+ if(password==="CK2026"){
+  document.getElementById("admin").style.display="block";
+ }else if(password!==null){
+  alert("Mot de passe incorrect.");
+ }
+}
+
+function save(){
+ const name=document.getElementById("nameInput").value.trim();
+ const hero=document.getElementById("heroInput").value;
+ const about=document.getElementById("aboutInput").value;
+ const color=document.getElementById("colorInput").value;
+
+ if(!name)return alert("Entrez votre nom.");
+
+ const parts=name.split(" ");
+ const first=parts.shift();
+ document.getElementById("mainName").innerHTML=
+  first+" <span>"+parts.join(" ")+"</span>";
+
+ document.getElementById("heroText").textContent=hero;
+ document.getElementById("aboutText").textContent=about;
+
+ document.documentElement.style.setProperty("--gold",color);
+
+ localStorage.setItem("ck_name",name);
+ localStorage.setItem("ck_hero",hero);
+ localStorage.setItem("ck_about",about);
+ localStorage.setItem("ck_color",color);
+
+ document.getElementById("status").textContent=
+  "Modifications enregistrées !";
+}
+
+function addProject(){
+ const name=document.getElementById("projectName").value.trim();
+ const desc=document.getElementById("projectDesc").value.trim();
+ if(!name)return alert("Entrez le nom du projet.");
+
+ const card=document.createElement("div");
+ card.className="card";
+ const h=document.createElement("h3");
+ h.textContent=name;
+ const p=document.createElement("p");
+ p.textContent=desc;
+ card.append(h,p);
+
+ document.getElementById("projectList").appendChild(card);
+
+ document.getElementById("projectName").value="";
+ document.getElementById("projectDesc").value="";
+}
+
+window.onload=function(){
+ const name=localStorage.getItem("ck_name");
+ const hero=localStorage.getItem("ck_hero");
+ const about=localStorage.getItem("ck_about");
+ const color=localStorage.getItem("ck_color");
+
+ if(name){
+  document.getElementById("nameInput").value=name;
+  const parts=name.split(" ");
+  document.getElementById("mainName").innerHTML=
+   parts.shift()+" <span>"+parts.join(" ")+"</span>";
+ }
+ if(hero){
+  document.getElementById("heroInput").value=hero;
+  document.getElementById("heroText").textContent=hero;
+ }
+ if(about){
+  document.getElementById("aboutInput").value=about;
+  document.getElementById("aboutText").textContent=about;
+ }
+ if(color){
+  document.getElementById("colorInput").value=color;
+  document.documentElement.style.setProperty("--gold",color);
+ }
+};
+</script>
+</body>
+</html>
