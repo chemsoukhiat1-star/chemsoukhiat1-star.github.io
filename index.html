@@ -4,228 +4,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chamseddine Khiat | Boutique</title>
-<meta name="description" content="Découvrez la boutique officielle de Chamseddine Khiat.">
+<title>CK Administration</title>
 <style>
-:root{--gold:#d5ad55;--bg:#090909;--card:#171717}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
-header{padding:20px 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30291d;position:sticky;top:0;background:#090909;z-index:5}
-.logo{font-size:24px;font-weight:bold;color:var(--gold);letter-spacing:3px}
-nav a{color:#eee;text-decoration:none;margin-left:18px;font-size:13px}
-.hero{text-align:center;padding:90px 20px;background:radial-gradient(ellipse,#332718,#090909 70%)}
-.hero small{color:var(--gold);letter-spacing:4px}
-.hero h1{font-size:clamp(38px,8vw,70px);margin:22px 0}
-.hero h1 span{color:var(--gold)}
-.hero p{color:#aaa;line-height:1.8}
-.btn{background:var(--gold);color:#111;border:0;padding:13px 22px;cursor:pointer;font-weight:bold;text-decoration:none;display:inline-block;margin-top:15px}
-section{padding:65px 7%;text-align:center}
-h2{color:var(--gold);font-size:30px}
-.subtitle{color:#999;line-height:1.8}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:35px}
-.product{background:var(--card);border:1px solid #30291d;border-radius:8px;overflow:hidden;text-align:left}
-.product img{width:100%;height:210px;object-fit:cover;background:#222}
-.product-info{padding:20px}
-.product h3{color:var(--gold);margin:5px 0}
-.product p{color:#aaa;line-height:1.6;font-size:14px}
-.price{font-size:21px;font-weight:bold;margin:15px 0}
-.product button{width:100%;padding:12px;background:var(--gold);border:0;font-weight:bold;cursor:pointer}
-#cart{max-width:750px;margin:25px auto;background:var(--card);padding:22px;border:1px solid #30291d;border-radius:8px;text-align:left}
-.cart-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #333}
-.cart-item button{background:#333;color:white;border:0;padding:5px 10px}
-.total{text-align:right;font-size:22px;color:var(--gold);margin-top:20px}
-#customer{width:100%;padding:13px;margin:8px 0;background:#090909;border:1px solid #555;color:white}
-footer{border-top:1px solid #30291d;text-align:center;padding:30px;color:#888}
-footer a{color:var(--gold)}
-@media(max-width:600px){header{padding:16px 4%;}nav a{margin-left:8px;font-size:11px}.hero{padding:65px 15px}}
+body {
+  background:#101010;color:#d4af37;
+  font-family:Arial;padding:20px;
+}
+.box {
+  max-width:500px;margin:30px auto;
+  padding:20px;border:1px solid #d4af37;
+  border-radius:12px;
+}
+input,textarea,button {
+  box-sizing:border-box;width:100%;
+  padding:13px;margin:8px 0;border-radius:7px;
+}
+button {background:#d4af37;border:0;font-weight:bold;}
+input,textarea {background:#222;color:white;border:1px solid #777;}
+.product {border:1px solid #d4af37;padding:12px;margin:12px 0;}
+.product img {width:100%;max-height:180px;object-fit:contain;}
+.hidden {display:none;}
 </style>
 </head>
 <body>
 
-<header>
- <div class="logo">CK.</div>
- <nav>
-  <a href="#home">ACCUEIL</a>
-  <a href="#shop">BOUTIQUE</a>
-  <a href="#contact">CONTACT</a>
-  <a href="#cart">PANIER 🛒</a>
- </nav>
-</header>
+<h1 style="text-align:center">CK ADMIN</h1>
 
-<div class="hero" id="home">
- <small>BOUTIQUE OFFICIELLE</small>
- <h1>Chamseddine <span>Khiat</span></h1>
- <p>Découvrez notre sélection de produits.<br>
- Qualité, style et simplicité.</p>
- <a href="#shop" class="btn">DÉCOUVRIR LA BOUTIQUE</a>
+<div class="box" id="login">
+<h2>Connexion administrateur</h2>
+<input id="password" type="password" placeholder="Mot de passe">
+<button onclick="login()">Se connecter</button>
+<p id="error"></p>
 </div>
 
-<section id="shop">
- <h2>Notre Boutique</h2>
- <p class="subtitle">Découvrez nos produits et choisissez vos favoris.</p>
- <div class="products" id="products"></div>
-</section>
+<div class="box hidden" id="dashboard">
+<h2>Ajouter un produit</h2>
+<input id="name" placeholder="Nom du produit">
+<input id="price" type="number" placeholder="Prix ($)">
+<textarea id="description" placeholder="Description"></textarea>
+<input id="photo" type="file" accept="image/*">
+<button onclick="addProduct()">Ajouter</button>
 
-<section id="cart">
- <h2>Votre panier 🛒</h2>
- <div id="cartItems">Votre panier est vide.</div>
- <div class="total" id="total">Total : 0.00 CAD</div>
- <h3 style="color:#d5ad55">Informations de commande</h3>
- <input id="customer" placeholder="Votre nom complet">
- <input id="customerEmail" type="email" placeholder="Votre adresse e-mail">
- <input id="customerPhone" type="tel" placeholder="Votre téléphone">
- <textarea id="customerAddress" placeholder="Votre adresse de livraison" style="width:100%;padding:13px;margin:8px 0;background:#090909;border:1px solid #555;color:white;min-height:80px"></textarea>
- <button class="btn" style="width:100%" onclick="order()">ENVOYER MA COMMANDE</button>
- <p style="color:#888;font-size:12px">La commande sera préparée dans un e-mail à envoyer.</p>
-</section>
-
-<section id="contact">
- <h2>Contactez-nous</h2>
- <p class="subtitle">Une question ? Nous sommes à votre disposition.</p>
- <a class="btn" href="mailto:khiatabdou1@gmail.com">ENVOYER UN E-MAIL</a>
- <p style="color:#aaa">khiatabdou1@gmail.com</p>
-</section>
-
-<footer>
- © 2026 Chamseddine Khiat — Tous droits réservés.
- <br><br>
- <a href="mailto:khiatabdou1@gmail.com">Contact</a>
-</footer>
+<h2>Mes produits</h2>
+<div id="products"></div>
+<button onclick="logout()">Déconnexion</button>
+</div>
 
 <script>
-// MODIFIEZ CETTE LISTE POUR AJOUTER VOS PRODUITS
-const products = [
- {
-  id:1,
-  name:"Produit Exemple 1",
-  description:"Ajoutez ici la description de votre produit.",
-  price:25,
-  image:"https://placehold.co/600x400/171717/d5ad55?text=Produit+1"
- },
- {
-  id:2,
-  name:"Produit Exemple 2",
-  description:"Présentez les caractéristiques de votre produit.",
-  price:40,
-  image:"https://placehold.co/600x400/171717/d5ad55?text=Produit+2"
- },
- {
-  id:3,
-  name:"Produit Exemple 3",
-  description:"Ajoutez les détails et les avantages.",
-  price:55,
-  image:"https://placehold.co/600x400/171717/d5ad55?text=Produit+3"
- }
-];
+const PASSWORD = "grarem43";
 
-let cart=[];
-
-function showProducts(){
- const area=document.getElementById("products");
- products.forEach(p=>{
-  const card=document.createElement("div");
-  card.className="product";
-  const img=document.createElement("img");
-  img.src=p.image;
-  img.alt=p.name;
-  const info=document.createElement("div");
-  info.className="product-info";
-  const name=document.createElement("h3");
-  name.textContent=p.name;
-  const desc=document.createElement("p");
-  desc.textContent=p.description;
-  const price=document.createElement("div");
-  price.className="price";
-  price.textContent=p.price.toFixed(2)+" CAD";
-  const btn=document.createElement("button");
-  btn.textContent="AJOUTER AU PANIER";
-  btn.onclick=()=>addToCart(p.id);
-  info.append(name,desc,price,btn);
-  card.append(img,info);
-  area.append(card);
- });
+function login() {
+  if(document.getElementById("password").value === PASSWORD) {
+    sessionStorage.setItem("ck_admin","yes");
+    showDashboard();
+  } else {
+    document.getElementById("error").textContent =
+      "Mot de passe incorrect";
+  }
 }
 
-function addToCart(id){
- const item=cart.find(x=>x.id===id);
- if(item)item.quantity++;
- else cart.push({id,quantity:1});
- showCart();
+function showDashboard() {
+  if(sessionStorage.getItem("ck_admin") !== "yes") return;
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  showProducts();
 }
 
-function removeItem(id){
- cart=cart.filter(x=>x.id!==id);
- showCart();
+function logout() {
+  sessionStorage.removeItem("ck_admin");
+  location.reload();
 }
 
-function showCart(){
- const area=document.getElementById("cartItems");
- area.innerHTML="";
- if(cart.length===0){
-  area.textContent="Votre panier est vide.";
- }else{
-  cart.forEach(item=>{
-   const p=products.find(x=>x.id===item.id);
-   const row=document.createElement("div");
-   row.className="cart-item";
-   const label=document.createElement("span");
-   label.textContent=p.name+" × "+item.quantity;
-   const price=document.createElement("span");
-   price.textContent=(p.price*item.quantity).toFixed(2)+" CAD";
-   const remove=document.createElement("button");
-   remove.textContent="Retirer";
-   remove.onclick=()=>removeItem(item.id);
-   row.append(label,price,remove);
-   area.append(row);
+let products = JSON.parse(localStorage.getItem("ck_products") || "[]");
+
+function save() {
+  localStorage.setItem("ck_products",JSON.stringify(products));
+  showProducts();
+}
+
+function addProduct() {
+  const name = document.getElementById("name").value;
+  const price = document.getElementById("price").value;
+  const description = document.getElementById("description").value;
+  const file = document.getElementById("photo").files[0];
+
+  if(!name || !price || !file) {
+    alert("Remplissez les champs et choisissez une photo");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    products.push({
+      id:Date.now(),name,price,description,image:e.target.result
+    });
+    save();
+    document.getElementById("name").value="";
+    document.getElementById("price").value="";
+    document.getElementById("description").value="";
+    document.getElementById("photo").value="";
+    alert("Produit ajouté !");
+  };
+  reader.readAsDataURL(file);
+}
+
+function showProducts() {
+  const container = document.getElementById("products");
+  container.innerHTML="";
+
+  products.forEach(p => {
+    const div=document.createElement("div");
+    div.className="product";
+
+    const img=document.createElement("img");
+    img.src=p.image;
+
+    const title=document.createElement("h3");
+    title.textContent=p.name;
+
+    const price=document.createElement("p");
+    price.textContent=p.price+" $";
+
+    const del=document.createElement("button");
+    del.textContent="Supprimer";
+    del.onclick=()=>{
+      products=products.filter(x=>x.id!==p.id);
+      save();
+    };
+
+    div.append(img,title,price,del);
+    container.appendChild(div);
   });
- }
- const total=cart.reduce((sum,item)=>{
-  const p=products.find(x=>x.id===item.id);
-  return sum+p.price*item.quantity;
- },0);
- document.getElementById("total").textContent="Total : "+total.toFixed(2)+" CAD";
 }
 
-function order(){
- if(cart.length===0)return alert("Votre panier est vide.");
-
- const name=document.getElementById("customer").value.trim();
- const email=document.getElementById("customerEmail").value.trim();
- const phone=document.getElementById("customerPhone").value.trim();
- const address=document.getElementById("customerAddress").value.trim();
-
- if(!name||!email||!phone||!address){
-  return alert("Veuillez remplir toutes les informations.");
- }
-
- const lines=cart.map(item=>{
-  const p=products.find(x=>x.id===item.id);
-  return p.name+" x "+item.quantity+" = "+
-  (p.price*item.quantity).toFixed(2)+" CAD";
- }).join("\n");
-
- const total=cart.reduce((sum,item)=>{
-  return sum+products.find(p=>p.id===item.id).price*item.quantity;
- },0);
-
- const body=
- "Nouvelle commande - Boutique Chamseddine Khiat\n\n"+
- "Nom : "+name+"\n"+
- "E-mail : "+email+"\n"+
- "Téléphone : "+phone+"\n"+
- "Adresse : "+address+"\n\n"+
- "Produits :\n"+lines+
- "\n\nTotal : "+total.toFixed(2)+" CAD";
-
- const url="mailto:khiatabdou1@gmail.com"+
- "?subject="+encodeURIComponent("Nouvelle commande boutique")+
- "&body="+encodeURIComponent(body);
-
- window.location.href=url;
-}
-
-showProducts();
-showCart();
+showDashboard();
 </script>
 </body>
 </html>
