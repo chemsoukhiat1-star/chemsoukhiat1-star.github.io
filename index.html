@@ -141,3 +141,178 @@ showDashboard();
 </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CK Store | Chamseddine Khiat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#eee;font-family:Arial}
+header{background:#080808;padding:22px;text-align:center;border-bottom:1px solid #d4af37}
+h1{color:#d4af37;letter-spacing:3px}
+nav{padding:15px;text-align:center}
+nav a{color:#d4af37;margin:10px;text-decoration:none}
+.hero{text-align:center;padding:65px 15px;background:#181818}
+.hero h2{color:#d4af37;font-size:30px}
+button{background:#d4af37;color:#111;border:0;padding:12px 18px;border-radius:6px;cursor:pointer;font-weight:bold}
+main{max-width:1000px;margin:auto;padding:20px}
+#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:#1b1b1b;padding:15px;border:1px solid #55451a;border-radius:10px}
+.card img{width:100%;height:190px;object-fit:contain;background:#222}
+.card h3{color:#d4af37}
+.price{font-size:20px}
+input{padding:12px;width:100%;margin:7px 0}
+.cart{background:#1b1b1b;padding:20px;margin-top:30px;border:1px solid #d4af37}
+footer{text-align:center;padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<h1>CHAMSED­DINE KHIAT</h1>
+<p>OFFICIAL ONLINE STORE</p>
+</header>
+
+<nav>
+<a href="#home">Accueil</a>
+<a href="#products-section">Produits</a>
+<a href="#cart">Panier</a>
+</nav>
+
+<section class="hero" id="home">
+<h2>Bienvenue dans CK Store</h2>
+<p>Découvrez notre collection et commandez facilement.</p>
+<a href="#products-section"><button>Découvrir les produits</button></a>
+</section>
+
+<main>
+<section id="products-section">
+<h2 style="color:#d4af37">Nos produits</h2>
+<div id="products"></div>
+</section>
+
+<section class="cart" id="cart">
+<h2 style="color:#d4af37">Mon panier</h2>
+<div id="cart-items">Votre panier est vide.</div>
+<h3 id="total">Total : 0 $</h3>
+
+<h3>Informations de livraison</h3>
+<input id="customer" placeholder="Votre nom">
+<input id="email" type="email" placeholder="Votre email">
+<input id="phone" placeholder="Téléphone">
+<input id="address" placeholder="Adresse de livraison">
+<button onclick="order()">Commander</button>
+</section>
+</main>
+
+<footer>
+<p>CK Store © 2026</p>
+<p>Contact : khiatabdou1@gmail.com</p>
+</footer>
+
+<script>
+const demoProducts=[
+{
+id:1,
+name:"Montre Élégante",
+price:49.99,
+description:"Montre moderne et élégante.",
+image:"https://placehold.co/600x600/111111/D4AF37?text=Montre"
+},
+{
+id:2,
+name:"Sac Premium",
+price:39.99,
+description:"Sac pratique et élégant.",
+image:"https://placehold.co/600x600/111111/D4AF37?text=Sac"
+},
+{
+id:3,
+name:"Accessoire CK",
+price:19.99,
+description:"Accessoire de qualité.",
+image:"https://placehold.co/600x600/111111/D4AF37?text=CK"
+}
+];
+
+let products=JSON.parse(localStorage.getItem("ck_products")||"null")||demoProducts;
+let cart=[];
+
+function displayProducts(){
+const area=document.getElementById("products");
+area.innerHTML="";
+products.forEach(p=>{
+const card=document.createElement("div");
+card.className="card";
+const img=document.createElement("img");
+img.src=p.image;
+const name=document.createElement("h3");
+name.textContent=p.name;
+const desc=document.createElement("p");
+desc.textContent=p.description||"";
+const price=document.createElement("p");
+price.className="price";
+price.textContent=Number(p.price).toFixed(2)+" $";
+const btn=document.createElement("button");
+btn.textContent="Ajouter au panier";
+btn.onclick=()=>addToCart(p.id);
+card.append(img,name,desc,price,btn);
+area.appendChild(card);
+});
+}
+
+function addToCart(id){
+const p=products.find(x=>x.id===id);
+if(p)cart.push(p);
+displayCart();
+}
+
+function displayCart(){
+const area=document.getElementById("cart-items");
+area.innerHTML="";
+if(!cart.length){
+area.textContent="Votre panier est vide.";
+}else{
+cart.forEach((p,i)=>{
+const line=document.createElement("p");
+line.textContent=p.name+" - "+Number(p.price).toFixed(2)+" $ ";
+const remove=document.createElement("button");
+remove.textContent="Retirer";
+remove.onclick=()=>{cart.splice(i,1);displayCart()};
+line.appendChild(remove);
+area.appendChild(line);
+});
+}
+document.getElementById("total").textContent=
+"Total : "+cart.reduce((s,p)=>s+Number(p.price),0).toFixed(2)+" $";
+}
+
+function order(){
+if(!cart.length){alert("Votre panier est vide.");return;}
+const customer=document.getElementById("customer").value;
+const email=document.getElementById("email").value;
+const phone=document.getElementById("phone").value;
+const address=document.getElementById("address").value;
+if(!customer||!email||!phone||!address){
+alert("Veuillez remplir toutes les informations.");
+return;
+}
+const lines=cart.map(p=>p.name+" - "+p.price+" $").join("\n");
+const total=cart.reduce((s,p)=>s+Number(p.price),0).toFixed(2);
+const subject=encodeURIComponent("Nouvelle commande CK Store");
+const body=encodeURIComponent(
+"Client : "+customer+"\nEmail : "+email+
+"\nTéléphone : "+phone+"\nAdresse : "+address+
+"\n\nProduits :\n"+lines+"\n\nTotal : "+total+" $"
+);
+location.href="mailto:khiatabdou1@gmail.com?subject="+subject+"&body="+body;
+}
+
+displayProducts();
+displayCart();
+</script>
+</body>
+</html>
