@@ -125,6 +125,16 @@ function formatPrice(price) {
   return Number(price).toFixed(2) + " $";
 }
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
 async function loadProducts() {
   const container = document.getElementById("products");
 
@@ -152,11 +162,9 @@ async function loadProducts() {
 
   container.innerHTML = products.map(product => `
     <article class="product">
-      <img
-        src="${escapeHTML(product.image_url || '')}"
+      <img src="${escapeHTML(product.image_url || '')}"
         alt="${escapeHTML(product.name)}"
-        onerror="this.style.display='none'"
-      >
+        onerror="this.style.display='none'">
       <div class="product-info">
         <h3>${escapeHTML(product.name)}</h3>
         <p class="description">${escapeHTML(product.description || '')}</p>
@@ -167,16 +175,6 @@ async function loadProducts() {
       </div>
     </article>
   `).join("");
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[char]));
 }
 
 function addToCart(id) {
@@ -298,7 +296,7 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
   message.textContent = "";
 
   try {
-    const { data, error } = await db
+    const { error } = await db
       .from("orders")
       .insert([{
         customer_name: customerName,
@@ -307,8 +305,7 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
         address: address,
         items: items,
         total: total
-      }])
-      .select();
+      }]);
 
     if (error) throw error;
 
@@ -321,7 +318,6 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
 
   } catch (error) {
     console.error("ORDER ERROR:", error);
-
     message.className = "message error";
     message.textContent = "Erreur Supabase : " +
       (error.message || JSON.stringify(error));
