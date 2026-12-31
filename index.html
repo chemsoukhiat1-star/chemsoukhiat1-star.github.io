@@ -3,316 +3,337 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CK Administration</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CK Store</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body {
-  background:#101010;color:#d4af37;
-  font-family:Arial;padding:20px;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#090909;
+  color:#fff;
+  font-family:Arial,sans-serif;
 }
-.box {
-  max-width:500px;margin:30px auto;
-  padding:20px;border:1px solid #d4af37;
+header{
+  background:#111;
+  border-bottom:1px solid #c9a227;
+  padding:22px 15px;
+  text-align:center;
+}
+.logo{
+  color:#d4af37;
+  font-size:30px;
+  font-weight:bold;
+  letter-spacing:3px;
+}
+header p{color:#aaa;margin-top:7px;font-size:13px}
+.hero{
+  text-align:center;
+  padding:45px 15px 30px;
+}
+.hero h1{font-size:27px;color:#d4af37;margin-bottom:12px}
+.hero p{color:#aaa;line-height:1.6}
+.container{max-width:1100px;margin:auto;padding:20px}
+.section-title{
+  color:#d4af37;
+  font-size:22px;
+  margin:20px 0;
+}
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+.product{
+  background:#151515;
+  border:1px solid #292929;
   border-radius:12px;
+  overflow:hidden;
+  transition:.2s;
 }
-input,textarea,button {
-  box-sizing:border-box;width:100%;
-  padding:13px;margin:8px 0;border-radius:7px;
+.product:hover{border-color:#d4af37;transform:translateY(-3px)}
+.product img{
+  width:100%;
+  height:210px;
+  object-fit:cover;
+  background:#222;
 }
-button {background:#d4af37;border:0;font-weight:bold;}
-input,textarea {background:#222;color:white;border:1px solid #777;}
-.product {border:1px solid #d4af37;padding:12px;margin:12px 0;}
-.product img {width:100%;max-height:180px;object-fit:contain;}
-.hidden {display:none;}
+.product-info{padding:15px}
+.product h3{font-size:17px;margin-bottom:9px}
+.description{font-size:13px;color:#aaa;min-height:35px}
+.price{color:#d4af37;font-size:20px;font-weight:bold;margin:13px 0}
+button{
+  background:#d4af37;
+  color:#111;
+  border:0;
+  border-radius:6px;
+  padding:12px 16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#f0ce59}
+.add-btn{width:100%}
+.cart{
+  background:#151515;
+  border:1px solid #333;
+  border-radius:12px;
+  padding:20px;
+  margin-top:35px;
+}
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid #333;
+  font-size:14px;
+}
+.remove{background:#922;color:white;padding:6px 10px}
+.total{color:#d4af37;font-size:21px;font-weight:bold;margin:18px 0}
+form{display:grid;gap:12px;margin-top:20px}
+input,textarea{
+  width:100%;
+  padding:13px;
+  border-radius:6px;
+  border:1px solid #444;
+  background:#090909;
+  color:white;
+  font-size:15px;
+}
+textarea{min-height:85px;resize:vertical}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#888;
+  border-top:1px solid #333;
+  margin-top:40px;
+  font-size:13px;
+}
+.message{color:#d4af37;margin-top:12px;font-size:14px}
+.empty{color:#aaa;padding:20px 0}
+@media(max-width:500px){
+  .hero h1{font-size:23px}
+  .logo{font-size:25px}
+}
 </style>
 </head>
-<body>
 
-<h1 style="text-align:center">CK ADMIN</h1>
-
-<div class="box" id="login">
-<h2>Connexion administrateur</h2>
-<input id="password" type="password" placeholder="Mot de passe">
-<button onclick="login()">Se connecter</button>
-<p id="error"></p>
-</div>
-
-<div class="box hidden" id="dashboard">
-<h2>Ajouter un produit</h2>
-<input id="name" placeholder="Nom du produit">
-<input id="price" type="number" placeholder="Prix ($)">
-<textarea id="description" placeholder="Description"></textarea>
-<input id="photo" type="file" accept="image/*">
-<button onclick="addProduct()">Ajouter</button>
-
-<h2>Mes produits</h2>
-<div id="products"></div>
-<button onclick="logout()">Déconnexion</button>
-</div>
-
-<script>
-const PASSWORD = "grarem43";
-
-function login() {
-  if(document.getElementById("password").value === PASSWORD) {
-    sessionStorage.setItem("ck_admin","yes");
-    showDashboard();
-  } else {
-    document.getElementById("error").textContent =
-      "Mot de passe incorrect";
-  }
-}
-
-function showDashboard() {
-  if(sessionStorage.getItem("ck_admin") !== "yes") return;
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  showProducts();
-}
-
-function logout() {
-  sessionStorage.removeItem("ck_admin");
-  location.reload();
-}
-
-let products = JSON.parse(localStorage.getItem("ck_products") || "[]");
-
-function save() {
-  localStorage.setItem("ck_products",JSON.stringify(products));
-  showProducts();
-}
-
-function addProduct() {
-  const name = document.getElementById("name").value;
-  const price = document.getElementById("price").value;
-  const description = document.getElementById("description").value;
-  const file = document.getElementById("photo").files[0];
-
-  if(!name || !price || !file) {
-    alert("Remplissez les champs et choisissez une photo");
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    products.push({
-      id:Date.now(),name,price,description,image:e.target.result
-    });
-    save();
-    document.getElementById("name").value="";
-    document.getElementById("price").value="";
-    document.getElementById("description").value="";
-    document.getElementById("photo").value="";
-    alert("Produit ajouté !");
-  };
-  reader.readAsDataURL(file);
-}
-
-function showProducts() {
-  const container = document.getElementById("products");
-  container.innerHTML="";
-
-  products.forEach(p => {
-    const div=document.createElement("div");
-    div.className="product";
-
-    const img=document.createElement("img");
-    img.src=p.image;
-
-    const title=document.createElement("h3");
-    title.textContent=p.name;
-
-    const price=document.createElement("p");
-    price.textContent=p.price+" $";
-
-    const del=document.createElement("button");
-    del.textContent="Supprimer";
-    del.onclick=()=>{
-      products=products.filter(x=>x.id!==p.id);
-      save();
-    };
-
-    div.append(img,title,price,del);
-    container.appendChild(div);
-  });
-}
-
-showDashboard();
-</script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CK Store | Chamseddine Khiat</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:#eee;font-family:Arial}
-header{background:#080808;padding:22px;text-align:center;border-bottom:1px solid #d4af37}
-h1{color:#d4af37;letter-spacing:3px}
-nav{padding:15px;text-align:center}
-nav a{color:#d4af37;margin:10px;text-decoration:none}
-.hero{text-align:center;padding:65px 15px;background:#181818}
-.hero h2{color:#d4af37;font-size:30px}
-button{background:#d4af37;color:#111;border:0;padding:12px 18px;border-radius:6px;cursor:pointer;font-weight:bold}
-main{max-width:1000px;margin:auto;padding:20px}
-#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.card{background:#1b1b1b;padding:15px;border:1px solid #55451a;border-radius:10px}
-.card img{width:100%;height:190px;object-fit:contain;background:#222}
-.card h3{color:#d4af37}
-.price{font-size:20px}
-input{padding:12px;width:100%;margin:7px 0}
-.cart{background:#1b1b1b;padding:20px;margin-top:30px;border:1px solid #d4af37}
-footer{text-align:center;padding:25px;color:#aaa}
-</style>
-</head>
 <body>
 
 <header>
-<h1>CHAMSED­DINE KHIAT</h1>
-<p>OFFICIAL ONLINE STORE</p>
+  <div class="logo">CK STORE</div>
+  <p>Votre boutique en ligne</p>
 </header>
 
-<nav>
-<a href="#home">Accueil</a>
-<a href="#products-section">Produits</a>
-<a href="#cart">Panier</a>
-</nav>
-
-<section class="hero" id="home">
-<h2>Bienvenue dans CK Store</h2>
-<p>Découvrez notre collection et commandez facilement.</p>
-<a href="#products-section"><button>Découvrir les produits</button></a>
+<section class="hero">
+  <h1>Bienvenue chez CK Store</h1>
+  <p>Découvrez nos produits et commandez facilement en ligne.</p>
 </section>
 
-<main>
-<section id="products-section">
-<h2 style="color:#d4af37">Nos produits</h2>
-<div id="products"></div>
-</section>
+<main class="container">
+  <h2 class="section-title">Nos produits</h2>
+  <div id="products" class="products">
+    <p class="empty">Chargement des produits...</p>
+  </div>
 
-<section class="cart" id="cart">
-<h2 style="color:#d4af37">Mon panier</h2>
-<div id="cart-items">Votre panier est vide.</div>
-<h3 id="total">Total : 0 $</h3>
+  <section class="cart">
+    <h2 class="section-title">Votre panier</h2>
+    <div id="cart-items">
+      <p class="empty">Votre panier est vide.</p>
+    </div>
+    <div class="total">Total : <span id="total">0.00</span> $</div>
 
-<h3>Informations de livraison</h3>
-<input id="customer" placeholder="Votre nom">
-<input id="email" type="email" placeholder="Votre email">
-<input id="phone" placeholder="Téléphone">
-<input id="address" placeholder="Adresse de livraison">
-<button onclick="order()">Commander</button>
-</section>
+    <h3>Informations de livraison</h3>
+    <form id="order-form">
+      <input id="customer-name" type="text" placeholder="Votre nom complet" required>
+      <input id="phone" type="tel" placeholder="Votre numéro de téléphone" required>
+      <textarea id="address" placeholder="Votre adresse complète" required></textarea>
+      <button type="submit">Confirmer la commande</button>
+    </form>
+    <p id="message" class="message"></p>
+  </section>
 </main>
 
 <footer>
-<p>CK Store © 2026</p>
-<p>Contact : khiatabdou1@gmail.com</p>
+  © 2026 CK Store - Tous droits réservés
 </footer>
 
 <script>
-const demoProducts=[
-{
-id:1,
-name:"Montre Élégante",
-price:49.99,
-description:"Montre moderne et élégante.",
-image:"https://placehold.co/600x600/111111/D4AF37?text=Montre"
-},
-{
-id:2,
-name:"Sac Premium",
-price:39.99,
-description:"Sac pratique et élégant.",
-image:"https://placehold.co/600x600/111111/D4AF37?text=Sac"
-},
-{
-id:3,
-name:"Accessoire CK",
-price:19.99,
-description:"Accessoire de qualité.",
-image:"https://placehold.co/600x600/111111/D4AF37?text=CK"
+const SUPABASE_URL = "https://lpdaxjuxxulugqjfnltj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_W-lfF59gX53ro-ZtiYLB7g_IiSQW8Qx";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let products = [];
+let cart = [];
+
+const productsContainer = document.getElementById("products");
+const cartContainer = document.getElementById("cart-items");
+const totalElement = document.getElementById("total");
+const messageElement = document.getElementById("message");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
 }
-];
 
-let products=JSON.parse(localStorage.getItem("ck_products")||"null")||demoProducts;
-let cart=[];
+async function loadProducts() {
+  productsContainer.innerHTML = '<p class="empty">Chargement...</p>';
 
-function displayProducts(){
-const area=document.getElementById("products");
-area.innerHTML="";
-products.forEach(p=>{
-const card=document.createElement("div");
-card.className="card";
-const img=document.createElement("img");
-img.src=p.image;
-const name=document.createElement("h3");
-name.textContent=p.name;
-const desc=document.createElement("p");
-desc.textContent=p.description||"";
-const price=document.createElement("p");
-price.className="price";
-price.textContent=Number(p.price).toFixed(2)+" $";
-const btn=document.createElement("button");
-btn.textContent="Ajouter au panier";
-btn.onclick=()=>addToCart(p.id);
-card.append(img,name,desc,price,btn);
-area.appendChild(card);
+  const { data, error } = await db
+    .from("products")
+    .select("id,name,description,price,image_url")
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    productsContainer.innerHTML =
+      '<p class="empty">Impossible de charger les produits. Vérifiez la connexion.</p>';
+    console.error(error);
+    return;
+  }
+
+  products = data || [];
+
+  if (!products.length) {
+    productsContainer.innerHTML =
+      '<p class="empty">Aucun produit disponible pour le moment.</p>';
+    return;
+  }
+
+  productsContainer.innerHTML = products.map((product, index) => `
+    <article class="product">
+      <img
+        src="${escapeHTML(product.image_url || "")}"
+        alt="${escapeHTML(product.name)}"
+        onerror="this.style.display='none'"
+      >
+      <div class="product-info">
+        <h3>${escapeHTML(product.name)}</h3>
+        <p class="description">${escapeHTML(product.description || "")}</p>
+        <div class="price">${Number(product.price).toFixed(2)} $</div>
+        <button class="add-btn" data-add="${index}">
+          Ajouter au panier
+        </button>
+      </div>
+    </article>
+  `).join("");
+}
+
+productsContainer.addEventListener("click", event => {
+  const button = event.target.closest("[data-add]");
+  if (!button) return;
+
+  const product = products[Number(button.dataset.add)];
+  if (!product) return;
+
+  const existing = cart.find(item => item.id === product.id);
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({
+      id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      quantity: 1
+    });
+  }
+
+  renderCart();
 });
+
+function renderCart() {
+  if (!cart.length) {
+    cartContainer.innerHTML = '<p class="empty">Votre panier est vide.</p>';
+  } else {
+    cartContainer.innerHTML = cart.map((item, index) => `
+      <div class="cart-item">
+        <span>${escapeHTML(item.name)} × ${item.quantity}</span>
+        <span>
+          ${(item.price * item.quantity).toFixed(2)} $
+          <button class="remove" data-remove="${index}">X</button>
+        </span>
+      </div>
+    `).join("");
+  }
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity, 0
+  );
+
+  totalElement.textContent = total.toFixed(2);
 }
 
-function addToCart(id){
-const p=products.find(x=>x.id===id);
-if(p)cart.push(p);
-displayCart();
-}
+cartContainer.addEventListener("click", event => {
+  const button = event.target.closest("[data-remove]");
+  if (!button) return;
 
-function displayCart(){
-const area=document.getElementById("cart-items");
-area.innerHTML="";
-if(!cart.length){
-area.textContent="Votre panier est vide.";
-}else{
-cart.forEach((p,i)=>{
-const line=document.createElement("p");
-line.textContent=p.name+" - "+Number(p.price).toFixed(2)+" $ ";
-const remove=document.createElement("button");
-remove.textContent="Retirer";
-remove.onclick=()=>{cart.splice(i,1);displayCart()};
-line.appendChild(remove);
-area.appendChild(line);
+  cart.splice(Number(button.dataset.remove), 1);
+  renderCart();
 });
-}
-document.getElementById("total").textContent=
-"Total : "+cart.reduce((s,p)=>s+Number(p.price),0).toFixed(2)+" $";
-}
 
-function order(){
-if(!cart.length){alert("Votre panier est vide.");return;}
-const customer=document.getElementById("customer").value;
-const email=document.getElementById("email").value;
-const phone=document.getElementById("phone").value;
-const address=document.getElementById("address").value;
-if(!customer||!email||!phone||!address){
-alert("Veuillez remplir toutes les informations.");
-return;
-}
-const lines=cart.map(p=>p.name+" - "+p.price+" $").join("\n");
-const total=cart.reduce((s,p)=>s+Number(p.price),0).toFixed(2);
-const subject=encodeURIComponent("Nouvelle commande CK Store");
-const body=encodeURIComponent(
-"Client : "+customer+"\nEmail : "+email+
-"\nTéléphone : "+phone+"\nAdresse : "+address+
-"\n\nProduits :\n"+lines+"\n\nTotal : "+total+" $"
-);
-location.href="mailto:khiatabdou1@gmail.com?subject="+subject+"&body="+body;
-}
+document.getElementById("order-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  messageElement.textContent = "";
 
-displayProducts();
-displayCart();
+  if (!cart.length) {
+    messageElement.textContent = "Votre panier est vide.";
+    return;
+  }
+
+  const customerName = document.getElementById("customer-name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const address = document.getElementById("address").value.trim();
+
+  if (!customerName || !phone || !address) {
+    messageElement.textContent = "Veuillez remplir tous les champs.";
+    return;
+  }
+
+  const button = event.target.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "Envoi en cours...";
+
+  const items = cart.map(item => ({
+    product_id: item.id,
+    name: item.name,
+    price: item.price,
+    quantity: item.quantity
+  }));
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity, 0
+  );
+
+  const { error } = await db.from("orders").insert([{
+    customer_name: customerName,
+    phone: phone,
+    address: address,
+    items: items,
+    total: total
+  }]);
+
+  button.disabled = false;
+  button.textContent = "Confirmer la commande";
+
+  if (error) {
+    messageElement.textContent =
+      "Erreur lors de la commande. Veuillez réessayer.";
+    console.error(error);
+    return;
+  }
+
+  messageElement.textContent = "Votre commande a été envoyée avec succès !";
+  cart = [];
+  renderCart();
+  event.target.reset();
+});
+
+loadProducts();
 </script>
+
 </body>
 </html>
