@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://chemsoukhiat1-star.github.io/sitemap.xml
