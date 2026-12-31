@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CK Store - Administration</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#151515;border-bottom:1px solid #d4af37}
+header h1{color:#d4af37;margin:0}
+.container{max-width:900px;margin:25px auto;padding:15px}
+.panel{background:#151515;border:1px solid #333;border-radius:10px;padding:20px;margin-bottom:22px}
+h2{color:#d4af37}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#090909;border:1px solid #444;color:white;border-radius:6px}
+button{padding:12px 16px;background:#d4af37;border:0;border-radius:6px;font-weight:bold;cursor:pointer;margin:5px 0}
+.danger{background:#a22;color:white}
+.item{padding:15px 0;border-bottom:1px solid #333}
+.small{color:#aaa;font-size:13px}
+.hidden{display:none}
+#message{color:#d4af37;margin-top:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>CK STORE</h1>
+<p>Administration</p>
+</header>
+
+<div class="container">
+
+<section class="panel" id="login-panel">
+<h2>Connexion administrateur</h2>
+<input id="email" type="email" placeholder="Adresse email" required>
+<input id="password" type="password" placeholder="Mot de passe" required>
+<button id="login-button">Se connecter</button>
+<p id="login-message"></p>
+</section>
+
+<div id="dashboard" class="hidden">
+
+<div class="panel">
+<h2>Tableau de bord</h2>
+<p>Bienvenue dans votre espace d'administration.</p>
+<button id="logout-button">Déconnexion</button>
+</div>
+
+<div class="panel">
+<h2>Ajouter un produit</h2>
+<input id="product-name" placeholder="Nom du produit">
+<textarea id="product-description" placeholder="Description du produit"></textarea>
+<input id="product-price" type="number" min="0" step="0.01" placeholder="Prix en dollars">
+<input id="product-image" type="url" placeholder="Lien de l'image (URL)">
+<button id="add-product">Ajouter le produit</button>
+<p id="product-message"></p>
+</div>
+
+<div class="panel">
+<h2>Mes produits</h2>
+<div id="product-list">Chargement...</div>
+</div>
+
+<div class="panel">
+<h2>Commandes reçues</h2>
+<div id="order-list">Chargement...</div>
+</div>
+
+</div>
+</div>
+
+<script>
+const SUPABASE_URL="https://lpdaxjuxxulugqjfnltj.supabase.co";
+const SUPABASE_KEY="sb_publishable_W-lfF59gX53ro-ZtiYLB7g_IiSQW8Qx";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function showDashboard(){
+ const {data:{session}}=await db.auth.getSession();
+ $("login-panel").classList.toggle("hidden",!!session);
+ $("dashboard").classList.toggle("hidden",!session);
+ if(session){
+  loadProducts();
+  loadOrders();
+ }
+}
+
+$("login-button").addEventListener("click",async()=>{
+ $("login-message").textContent="Connexion...";
+ const {error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ if(error){
+  $("login-message").textContent="Erreur : vérifiez votre email et mot de passe.";
+  return;
+ }
+ $("login-message").textContent="";
+ showDashboard();
+});
+
+$("logout-button").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ showDashboard();
+});
+
+$("add-product").addEventListener("click",async()=>{
+ const name=$("product-name").value.trim();
+ const description=$("product-description").value.trim();
+ const price=Number($("product-price").value);
+ const image_url=$("product-image").value.trim();
+
+ if(!name||!Number.isFinite(price)||price<0){
+  $("product-message").textContent="Veuillez remplir le nom et un prix valide.";
+  return;
+ }
+
+ $("product-message").textContent="Ajout en cours...";
+
+ const {error}=await db.from("products").insert([{
+  name,description,price,image_url,active:true
+ }]);
+
+ if(error){
+  $("product-message").textContent="Erreur lors de l'ajout du produit.";
+  console.error(error);
+  return;
+ }
+
+ $("product-message").textContent="Produit ajouté avec succès !";
+ $("product-name").value="";
+ $("product-description").value="";
+ $("product-price").value="";
+ $("product-image").value="";
+ loadProducts();
+});
+
+async function loadProducts(){
+ $("product-list").textContent="Chargement...";
+ const {data,error}=await db.from("products")
+  .select("id,name,price,active")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("product-list").textContent="Impossible de charger les produits.";
+  console.error(error);
+  return;
+ }
+
+ if(!data.length){
+  $("product-list").textContent="Aucun produit.";
+  return;
+ }
+
+ $("product-list").innerHTML=data.map(p=>`
+  <div class="item">
+   <strong>${safe(p.name)}</strong>
+   <p>${Number(p.price).toFixed(2)} $</p>
+   <p class="small">Statut : ${p.active?"Actif":"Inactif"}</p>
+   <button class="danger" data-delete="${safe(p.id)}">Supprimer</button>
+  </div>
+ `).join("");
+}
+
+$("product-list").addEventListener("click",async e=>{
+ const button=e.target.closest("[data-delete]");
+ if(!button)return;
+ if(!confirm("Supprimer ce produit ?"))return;
+
+ const {error}=await db.from("products").delete().eq("id",button.dataset.delete);
+ if(error){
+  alert("Impossible de supprimer ce produit.");
+  console.error(error);
+  return;
+ }
+ loadProducts();
+});
+
+async function loadOrders(){
+ $("order-list").textContent="Chargement...";
+ const {data,error}=await db.from("orders")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("order-list").textContent="Impossible de charger les commandes.";
+  console.error(error);
+  return;
+ }
+
+ if(!data.length){
+  $("order-list").textContent="Aucune commande pour le moment.";
+  return;
+ }
+
+ $("order-list").innerHTML=data.map(o=>`
+  <div class="item">
+   <strong>Commande #${safe(o.id)}</strong>
+   <p>Client : ${safe(o.customer_name)}</p>
+   <p>Téléphone : ${safe(o.phone)}</p>
+   <p>Adresse : ${safe(o.address)}</p>
+   <p>Total : ${Number(o.total).toFixed(2)} $</p>
+   <p class="small">Produits : ${safe(JSON.stringify(o.items))}</p>
+  </div>
+ `).join("");
+}
+
+db.auth.onAuthStateChange(()=>showDashboard());
+showDashboard();
+</script>
+</body>
+</html>
